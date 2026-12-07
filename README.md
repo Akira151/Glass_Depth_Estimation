@@ -52,7 +52,6 @@ After preparation, each sequence should have the following directory structure:
         └── 1700000000.033333.png
 ```
 
-
 ## 2. Configure Dataset Paths, Camera Intrinsics, and Output Settings
 
 Open [src/depth_glass_fit_saver.cpp](src/depth_glass_fit_saver.cpp) and configure the dataset root directory and target sequences in `main()`:
@@ -174,9 +173,7 @@ seq01/
 └── depth_vis/                        # Automatically generated raw depth visualizations
 ```
 
-
-
-## 6. Optional: Adjust Plane Fitting Parameters
+## 5. Optional: Adjust Plane Fitting Parameters
 
 ### Four Key Parameters
 
