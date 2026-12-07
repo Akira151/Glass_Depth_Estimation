@@ -14,8 +14,6 @@ After downloading the dataset provided by this project, each sequence contains t
 
 We use CGSDNet-Depth for glass segmentation. Please follow the instructions in [CGSDNet-Depth](https://github.com/CZYQiYueShang/DRL-GSS/tree/main/CGSDNet-Depth) to extract glass masks and save the results in the `mask/` directory of each sequence.
 
-The raw depth images must be single-channel 16-bit images in millimeters. The masks must be single-channel 8-bit images with the same dimensions as the depth images. It is recommended to use `255` for glass regions and `0` for background regions.
-
 ### Generate mask.txt (Before Depth Preprocessing)
 
 **`mask.txt` is a required input for depth preprocessing.**
@@ -26,7 +24,15 @@ After extracting the glass masks, copy [generate_mask_txt.sh](generate_mask_txt.
 sh generate_mask_txt.sh
 ```
 
-Mask filenames must follow the format `<timestamp>.png`. The script sorts the files numerically by timestamp and generates or overwrites `mask.txt`. No arguments are required.
+### Generate associations.txt
+
+Use the `associate.py` script provided by the [TUM RGB-D Benchmark](https://cvg.cit.tum.de/data/datasets/rgbd-dataset/tools) to associate RGB and depth images based on their timestamps.
+
+Download the script and run the following command in each sequence directory:
+
+```sh
+python associate.py rgb.txt depth.txt > associations.txt
+```
 
 After preparation, each sequence should have the following directory structure:
 
@@ -46,15 +52,6 @@ After preparation, each sequence should have the following directory structure:
         └── 1700000000.033333.png
 ```
 
-### Generate associations.txt
-
-Use the `associate.py` script provided by the [TUM RGB-D Benchmark](https://cvg.cit.tum.de/data/datasets/rgbd-dataset/tools) to associate RGB and depth images based on their timestamps.
-
-Download the script and run the following command in each sequence directory:
-
-```sh
-python associate.py rgb.txt depth.txt > associations.txt
-```
 
 ## 2. Configure Dataset Paths, Camera Intrinsics, and Output Settings
 
