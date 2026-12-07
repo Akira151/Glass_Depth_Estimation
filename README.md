@@ -1,4 +1,6 @@
-This project provides dataset preprocessing for [GlassPlane-SLAM](https://github.com/Akira151/GlassPlane-SLAM). It takes RGB-D datasets containing only RGB images and raw depth images and generates augmented RGB-D datasets with glass segmentation masks and estimated glass surface depths for use in SLAM. Glass surface depths are estimated using depth measurements from surrounding window frames.
+This project provides the official implementation of the glass surface depth estimation module presented in [GlassPlane-SLAM: Glass-Plane-Aware RGB-D SLAM for Improved Localization in Glass Environments](https://www.mdpi.com/1424-8220/26/21/7050), published in *Sensors*.
+
+It also provides a dataset preprocessing pipeline for [GlassPlane-SLAM](https://github.com/Akira151/GlassPlane-SLAM), converting raw RGB-D datasets into augmented datasets with glass segmentation masks and estimated glass surface depths for SLAM. Glass surface depths are estimated using depth measurements from surrounding window frames.
 
 Processing pipeline:
 
@@ -135,11 +137,24 @@ To inspect a particular frame or resume processing from an intermediate point, s
 ./build/depth_glass_fit_saver -s 1700000000.033333
 ```
 
-## 4. Preprocessing Results
+## 4. Generate the Fused Depth Association File
 
-When output writing is enabled, the results are saved in the corresponding sequence directories using the RGB image filenames.
+After confirming that the fused depth images have been saved in `depth_fitted_fused/`, copy [generate_depth_fitted_fused_txt.sh](generate_depth_fitted_fused_txt.sh) into the sequence directory and execute:
 
-Taking `1700000000.000000.png` as an example, the output directory structure is as follows:
+```sh
+sh generate_depth_fitted_fused_txt.sh
+```
+
+The script scans the existing PNG files in `depth_fitted_fused/`, sorts them numerically by timestamp, and generates or overwrites `depth_fitted_fused.txt`.
+
+Each line of the generated association file contains a timestamp and the corresponding fused depth image path:
+
+```text
+1700000000.000000 depth_fitted_fused/1700000000.000000.png
+1700000000.033333 depth_fitted_fused/1700000000.033333.png
+```
+
+Finally, the preprocess for `GlassPlane_SLAM`is finished. The output directory structure is as follows:
 
 ```text
 seq01/
@@ -162,24 +177,7 @@ seq01/
 └── depth_vis/                        # Automatically generated raw depth visualizations
 ```
 
-## 5. Generate the Fused Depth Association File (After Depth Preprocessing)
 
-After confirming that the fused depth images have been saved in `depth_fitted_fused/`, copy [generate_depth_fitted_fused_txt.sh](generate_depth_fitted_fused_txt.sh) into the sequence directory and execute:
-
-```sh
-sh generate_depth_fitted_fused_txt.sh
-```
-
-The script scans the existing PNG files in `depth_fitted_fused/`, sorts them numerically by timestamp, and generates or overwrites `depth_fitted_fused.txt`.
-
-Each line of the generated association file contains a timestamp and the corresponding fused depth image path:
-
-```text
-1700000000.000000 depth_fitted_fused/1700000000.000000.png
-1700000000.033333 depth_fitted_fused/1700000000.033333.png
-```
-
-Finally, the preprocess for `GlassPlane_SLAM`is finished.
 
 ## 6. Optional: Adjust Plane Fitting Parameters
 
