@@ -2,19 +2,23 @@ This project provides the official implementation of the glass surface depth est
 
 It also provides a dataset preprocessing pipeline for [GlassPlane-SLAM](https://github.com/Akira151/GlassPlane-SLAM), converting raw RGB-D datasets into augmented datasets with glass segmentation masks and estimated glass surface depths for SLAM. Glass surface depths are estimated using depth measurements from surrounding window frames.
 
+To use this script, first download our [UT-SRL-Glass-RGBD](https://huggingface.co/datasets/Akira151/UT-SRL-Glass-RGBD/tree/main) dataset, which is publicly available on Hugging Face.
+
 Processing pipeline:
 
-Glass mask extraction → Generate `mask.txt` → Configure and run depth preprocessing → Generate `depth_fitted_fused.txt` → SLAM
+Download the UT-SRL Glass RGBD dataset → Configure → run depth preprocessing → Generate `depth_fitted_fused.txt` → SLAM
 
-## 1. Input Preparation
+## 0. Optional: If you want to use your own glass mask
+
+Glass masks are already provided in our dataset, generated using [CGSDNet-Depth](https://github.com/CZYQiYueShang/DRL-GSS/tree/main/CGSDNet-Depth) with RGB images as input. You can skip Step 0 if you use the provided masks. To use your own glass masks, follow the instructions in this step to create the mask folder and mask.txt file.
 
 ### Glass Mask Extraction
 
 After downloading the dataset provided by this project, each sequence contains two directories: `rgb/` and `depth/`.
 
-We use CGSDNet-Depth for glass segmentation. Please follow the instructions in [CGSDNet-Depth](https://github.com/CZYQiYueShang/DRL-GSS/tree/main/CGSDNet-Depth) to extract glass masks and save the results in the `mask/` directory of each sequence.
+Use your own glass mask extraction method to extract glass masks and save the results in the `mask/` directory of each sequence.
 
-### Generate mask.txt (Before Depth Preprocessing)
+### Generate mask.txt
 
 **`mask.txt` is a required input for depth preprocessing.**
 
@@ -24,21 +28,13 @@ After extracting the glass masks, copy [generate_mask_txt.sh](generate_mask_txt.
 sh generate_mask_txt.sh
 ```
 
-### Generate associations.txt
-
-Use the `associate.py` script provided by the [TUM RGB-D Benchmark](https://cvg.cit.tum.de/data/datasets/rgbd-dataset/tools) to associate RGB and depth images based on their timestamps.
-
-Download the script and run the following command in each sequence directory:
-
-```sh
-python associate.py rgb.txt depth.txt > associations.txt
-```
-
 After preparation, each sequence should have the following directory structure:
 
 ```text
 /data/glass_dataset/            # Dataset root directory
 └── seq01/                      # Individual sequence
+    ├── rgb.txt
+    ├── depth.txt
     ├── associations.txt
     ├── mask.txt
     ├── rgb/
@@ -52,7 +48,7 @@ After preparation, each sequence should have the following directory structure:
         └── 1700000000.033333.png
 ```
 
-## 2. Configure Dataset Paths, Camera Intrinsics, and Output Settings
+## 1. Configure Dataset Paths, Camera Intrinsics, and Output Settings
 
 Open [src/depth_glass_fit_saver.cpp](src/depth_glass_fit_saver.cpp) and configure the dataset root directory and target sequences in `main()`:
 
@@ -85,7 +81,7 @@ The program must be recompiled after modifying dataset paths, camera intrinsics,
 
 For details on adjusting plane fitting parameters, see Section 6.
 
-## 3. Build and Run Glass Surface Depth Estimation
+## 2. Build and Run Glass Surface Depth Estimation
 
 ### Dependencies
 
@@ -108,6 +104,8 @@ After preparing the input data and completing the configuration, execute the fol
 ```sh
 bash build.sh
 ```
+
+Before starting depth estimation, the program generates colorized depth maps in depth_vis/ for visualization. No console output is shown during this step, so please wait for it to complete.
 
 The program visualizes the processing results in OpenCV windows. The following keyboard controls are available:
 
@@ -133,7 +131,7 @@ To inspect a particular frame or resume processing from an intermediate point, s
 ./build/depth_glass_fit_saver -s 1700000000.033333
 ```
 
-## 4. Generate the Fused Depth Association File
+## 3. Generate the Fused Depth Association File (FINISH!)
 
 After confirming that the fused depth images have been saved in `depth_fitted_fused/`, copy [generate_depth_fitted_fused_txt.sh](generate_depth_fitted_fused_txt.sh) into the sequence directory and execute:
 
@@ -173,7 +171,7 @@ seq01/
 └── depth_vis/                        # Automatically generated raw depth visualizations
 ```
 
-## 5. Optional: Adjust Plane Fitting Parameters
+## 4. Optional: Adjust Plane Fitting Parameters
 
 ### Four Key Parameters
 
