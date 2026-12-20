@@ -6,11 +6,11 @@ To use this script, first download our [UT-SRL-Glass-RGBD](https://huggingface.c
 
 Processing pipeline:
 
-Download the UT-SRL Glass RGBD dataset → Configure → run depth preprocessing → Generate `depth_fitted_fused.txt` → SLAM
+Download the UT-SRL Glass RGBD dataset → Configure → Run depth preprocessing → Generate `depth_fitted_fused.txt` → SLAM
 
 ## 0. Optional: If you want to use your own glass mask
 
-Glass masks are already provided in our dataset, generated using [CGSDNet-Depth](https://github.com/CZYQiYueShang/DRL-GSS/tree/main/CGSDNet-Depth) with RGB images as input. You can skip Step 0 if you use the provided masks. To use your own glass masks, follow the instructions in this step to create the mask folder and mask.txt file.
+Glass masks are already provided in our dataset, generated using [CGSDNet-Depth](https://github.com/CZYQiYueShang/DRL-GSS/tree/main/CGSDNet-Depth) with RGB images as input. You can SKIP step 0 if you use the provided masks. To use your own glass masks, follow the instructions in this step to create the mask folder and mask.txt file.
 
 ### Glass Mask Extraction
 
@@ -155,9 +155,11 @@ seq01/
 ├── rgb/                              # Original RGB images
 ├── depth/                            # Original depth images
 ├── mask/                             # Input glass masks
+├── rgb.txt
+├── depth.txt
 ├── associations.txt
 ├── mask.txt
-├── depth_fitted_fused.txt             # Generated after Section 5
+├── depth_fitted_fused.txt             
 ├── depth_fitted_fused/
 │   └── 1700000000.000000.png          # Fused complete depth image
 ├── depth_fitted/
